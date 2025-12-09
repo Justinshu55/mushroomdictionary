@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mushroom Dictionary</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #f7f7fb;
+      --card: #ffffff;
+      --card-back: #f1f5ff;
+      --border: #d8d8e5;
+      --text: #222;
+      --muted: #6b7280;
+      --accent1: #ff8c42;   /* orange */
+      --accent2: #4ade80;   /* green  */
+      --accent3: #60a5fa;   /* sky    */
+      --accent4: #f472b6;   /* pink   */
+      --radius: 14px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* HEADER */
+    header {
+      background: #ffffffcc;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+    .nav {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffd29f, #ff8c42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: var(--shadow);
+    }
+    .brand-text-main {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .brand-text-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: #f1f1f7;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent1), var(--accent4), var(--accent3));
+      color: white;
+      font-weight: 600;
+    }
+
+    /* SECTIONS */
+    .section {
+      max-width: 1100px;
+      margin: auto;
+      padding: 24px 20px;
+    }
+    .headline {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .headline h2 {
+      font-size: 22px;
+      margin: 0;
+    }
+    .headline span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* CONTROLS */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      background: white;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .filter,
+    .diff-btn {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .filter.active,
+    .diff-btn.active {
+      background: var(--accent3);
+      color: white;
+      font-weight: 600;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: white;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .search-wrap input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    .count {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    /* CARD GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    /* FLIP CARD */
+    .card {
+      perspective: 900px;
+      cursor: pointer;
+    }
+    .inner {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s;
+      height: 210px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .card.flipped .inner {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      background: white;
+      border: 1px solid var(--border);
+    }
+    .front {
+      background: linear-gradient(135deg, #ffffff, #f4f6ff);
+    }
+    .back {
+      transform: rotateY(180deg);
+      background: linear-gradient(135deg, #e8f8ff, #ffffff);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .emoji {
+      font-size: 20px;
+    }
+    .latin {
+      font-size: 12px;
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    .type-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: capitalize;
+      border: 1px solid transparent;
+    }
+    .edible { background: #bbf7d0; border-color: #4ade80; color: #14532d; }
+    .toxic { background: #fecaca; border-color: #ef4444; color: #7f1d1d; }
+    .medicinal { background: #bae6fd; border-color: #60a5fa; color: #1e3a8a; }
+
+    .front-main {
+      font-size: 13px;
+      margin-top: 6px;
+      color: #333;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .flip-hint {
+      text-align: right;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .back-list {
+      margin-left: 18px;
+      font-size: 12px;
+      color: #333;
+    }
+    .back-list li + li { margin-top: 4px; }
+
+    /* QUIZ */
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) {
+      .quiz-layout { grid-template-columns: 1fr; }
+    }
+
+    .quiz-card {
+      background: white;
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .quiz-name-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .quiz-emoji { font-size: 32px; }
+    .quiz-name { font-size: 20px; font-weight: 700; }
+    .quiz-latin { font-size: 13px; color: var(--muted); font-style: italic; }
+
+    .quiz-hint {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #444;
+    }
+
+    .quiz-options {
+      margin-top: 20px;
+      display: grid;
+      gap: 8px;
+    }
+    .quiz-btn {
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 14px;
+      text-align: left;
+    }
+    .quiz-btn.correct { background: #bbf7d0; border-color: #4ade80; }
+    .quiz-btn.wrong { background: #fecaca; border-color: #ef4444; }
+
+    .quiz-result {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .quiz-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .quiz-next {
+      padding: 6px 16px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent4), var(--accent3));
+      border: none;
+      border-radius: 999px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .side-box {
+      background: white;
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: 14px;
+    }
+    .fact-btn {
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+    }
+    .fact {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #444;
+    }
+
+    /* TAB CONTROL */
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="logo">🍄</div>
+      <div>
+        <div class="brand-text-main">Mushroom Dictionary</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="dict">📚 Dictionary</button>
+      <button class="tab-btn" data-tab="quiz">🎮 Quiz</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============= DICTIONARY ============= -->
+<section class="section tab-section active" id="tab-dict">
+  <div class="headline">
+    <h2>Mushrooms</h2>
+    <span id="countText"></span>
+  </div>
+
+  <div class="controls">
+    <div class="filter-group">
+      <button class="filter active" data-type="all">All</button>
+      <button class="filter" data-type="edible">Edible</button>
+      <button class="filter" data-type="toxic">Toxic</button>
+      <button class="filter" data-type="medicinal">Medicinal</button>
+    </div>
+
+    <div class="search-wrap">
+      🔍
+      <input id="search" type="text" placeholder="Search..." />
+    </div>
+  </div>
+
+  <div class="grid" id="cardGrid"></div>
+</section>
+
+<!-- ============= QUIZ ============= -->
+<section class="section tab-section" id="tab-quiz">
+  <div class="headline">
+    <h2>Quiz</h2>
+    <span>Guess the main type · Easy / Hard</span>
+  </div>
+
+  <div class="controls" style="margin-top: 10px;">
+    <div class="filter-group">
+      <button class="diff-btn active" data-diff="easy">Easy</button>
+      <button class="diff-btn" data-diff="hard">Hard</button>
+    </div>
+  </div>
+
+  <div class="quiz-layout">
+    <div class="quiz-card">
+      <div class="quiz-name-row">
+        <div class="quiz-emoji" id="qEmoji">🍄</div>
+        <div>
+          <div class="quiz-name" id="qName"></div>
+          <div class="quiz-latin" id="qLatin"></div>
+        </div>
+      </div>
+
+      <div class="quiz-hint" id="qHint"></div>
+
+      <div class="quiz-options">
+        <button class="quiz-btn" data-answer="edible">🥗 Edible</button>
+        <button class="quiz-btn" data-answer="toxic">☠️ Toxic</button>
+        <button class="quiz-btn" data-answer="medicinal">💊 Medicinal</button>
+      </div>
+
+      <div class="quiz-result" id="qResult"></div>
+
+      <div class="quiz-footer">
+        <span id="scoreText">Score: 0 / 0</span>
+        <button class="quiz-next" id="nextQ">Next ↻</button>
+      </div>
+    </div>
+
+    <aside class="side-box">
+      <strong>Random mushroom fact</strong>
+      <button class="fact-btn" id="factBtn">New fact</button>
+      <div class="fact" id="factBox">
+        Chanterelles often smell like apricots.
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+/* ---------- Mushroom Data (14 entries) ---------- */
+const mushrooms = [
+  {
+    name: "Button / Portobello",
+    latin: "Agaricus bisporus",
+    type: "edible",
+    emoji: "🍕",
+    front: "White button, brown cremini, and portobello are the same species.",
+    tags: ["common", "decomposer"],
+    back: [
+      "Grows on composted substrate.",
+      "Most-sold mushroom worldwide.",
+      "Portobello is just the mature stage."
+    ],
+    easyHint: "Very common in supermarkets, sliced on pizza and burgers.",
+    hardHint: "A single cultivated species with three different age forms."
+  },
+  {
+    name: "Shiitake",
+    latin: "Lentinula edodes",
+    type: "edible",
+    emoji: "🍜",
+    front: "Brown caps with strong umami flavor.",
+    tags: ["wood", "East Asia"],
+    back: [
+      "Traditionally grown on hardwood logs.",
+      "Important in East Asian cooking.",
+      "Often sold dried in markets."
+    ],
+    easyHint: "You see this dried in bags at Asian grocery stores.",
+    hardHint: "Saprotrophic on hardwood, well-known for umami but not eaten raw."
+  },
+  {
+    name: "Oyster Mushroom",
+    latin: "Pleurotus ostreatus",
+    type: "edible",
+    emoji: "🦪",
+    front: "Soft fan shape with mild flavor.",
+    tags: ["easy to grow", "wood-decay"],
+    back: [
+      "Grows on logs, straw or coffee grounds.",
+      "Used as a meat-like ingredient.",
+      "Studied for breaking down pollutants."
+    ],
+    easyHint: "Fans out on logs and can be stir-fried like meat.",
+    hardHint: "A wood-decay fungus often used in bioremediation experiments."
+  },
+  {
+    name: "Chanterelle",
+    latin: "Cantharellus cibarius",
+    type: "edible",
+    emoji: "🧀",
+    front: "Golden, wavy caps with fruity smell.",
+    tags: ["wild", "mycorrhizal"],
+    back: [
+      "Forms mycorrhiza with trees.",
+      "Highly valued seasonal wild mushroom.",
+      "Often sautéed with butter."
+    ],
+    easyHint: "Golden mushroom that chefs get excited about in autumn.",
+    hardHint: "Fruity-scented forest mushroom that can be confused with a glowing toxic look-alike."
+  },
+  {
+    name: "Morel",
+    latin: "Morchella esculenta group",
+    type: "edible",
+    emoji: "🍯",
+    front: "Honeycomb cap; hollow inside.",
+    tags: ["spring", "wild"],
+    back: [
+      "Collected in spring by foragers.",
+      "Must be cooked before eating.",
+      "False morels can be poisonous."
+    ],
+    easyHint: "People go on spring hunting trips just to find these hollow mushrooms.",
+    hardHint: "Hollow fruiting bodies with pits and ridges, often found after disturbance."
+  },
+  {
+    name: "Enoki",
+    latin: "Flammulina velutipes",
+    type: "edible",
+    emoji: "🍜",
+    front: "Long thin stems with tiny caps when cultivated.",
+    tags: ["East Asia", "soup"],
+    back: [
+      "Grows naturally on wood in cold seasons.",
+      "In markets it’s sold as long white clusters.",
+      "Popular in hotpot and soups."
+    ],
+    easyHint: "Very long thin white stems sold in bundles for hotpot.",
+    hardHint: "A cold-tolerant wood decomposer that looks very different in the wild versus in farms."
+  },
+  {
+    name: "King Oyster",
+    latin: "Pleurotus eryngii",
+    type: "edible",
+    emoji: "👑",
+    front: "Thick stem with small cap, very meaty texture.",
+    tags: ["cultivated", "meat-like"],
+    back: [
+      "Often sliced into 'scallops'.",
+      "Popular in grilling and pan-frying.",
+      "Part of the Pleurotus group."
+    ],
+    easyHint: "Thick stem mushroom often sliced into fake scallops.",
+    hardHint: "A large-stemmed Pleurotus species used for its dense texture."
+  },
+  {
+    name: "Maitake",
+    latin: "Grifola frondosa",
+    type: "edible",
+    emoji: "🍃",
+    front: "Clustered fronds, sometimes called 'hen of the woods'.",
+    tags: ["forest", "cluster"],
+    back: [
+      "Grows at the base of trees.",
+      "Used as both food and in supplements.",
+      "Large multi-layered fruiting body."
+    ],
+    easyHint: "Big clustered mushroom also nicknamed hen of the woods.",
+    hardHint: "Large polypore found at tree bases, eaten as food and used in health products."
+  },
+  {
+    name: "Fly Agaric",
+    latin: "Amanita muscaria",
+    type: "toxic",
+    emoji: "🍭",
+    front: "Red cap with white spots, iconic cartoon look.",
+    tags: ["iconic", "psychoactive"],
+    back: [
+      "Contains psychoactive and toxic compounds.",
+      "Forms mycorrhiza with birch and pine.",
+      "Common symbol in games and fairy tales."
+    ],
+    easyHint: "Looks like the classic red cartoon mushroom, but not safe.",
+    hardHint: "Brightly colored amanita associated with boreal forests and folklore."
+  },
+  {
+    name: "Death Cap",
+    latin: "Amanita phalloides",
+    type: "toxic",
+    emoji: "☠️",
+    front: "Greenish or pale cap, ordinary looking but deadly.",
+    tags: ["deadly", "liver toxin"],
+    back: [
+      "Responsible for many fatal poisonings.",
+      "Contains amatoxins that damage the liver.",
+      "Spreads with hardwood trees."
+    ],
+    easyHint: "Plain mushroom with a name that tells you how bad it is.",
+    hardHint: "A mycorrhizal amanita with delayed but often fatal effects from amatoxins."
+  },
+  {
+    name: "Jack-o'-Lantern",
+    latin: "Omphalotus illudens",
+    type: "toxic",
+    emoji: "🎃",
+    front: "Bright orange clusters that can glow faintly in the dark.",
+    tags: ["bioluminescent"],
+    back: [
+      "Can be confused with chanterelles.",
+      "Causes severe stomach upset.",
+      "Bioluminescent gills in the dark."
+    ],
+    easyHint: "Orange mushroom sometimes confused with chanterelles but makes people very sick.",
+    hardHint: "Bioluminescent wood-decay fungus that forms large orange clusters."
+  },
+  {
+    name: "Psilocybe cubensis",
+    latin: "Psilocybe cubensis",
+    type: "toxic", // we treat it as 'toxic / not food' category here
+    emoji: "🌈",
+    front: "Brownish caps on thin stems, known for psychoactive effects.",
+    tags: ["psychoactive"],
+    back: [
+      "Contains psilocybin.",
+      "Not eaten as normal food.",
+      "Grows on manure-rich substrates."
+    ],
+    easyHint: "Famous for psychedelic effects, not used as a normal edible mushroom.",
+    hardHint: "A dung-loving species central to modern debates about psychoactive fungi."
+  },
+  {
+    name: "Lion’s Mane",
+    latin: "Hericium erinaceus",
+    type: "medicinal",
+    emoji: "🦁",
+    front: "White fluffy ball with hanging spines.",
+    tags: ["supplement", "wood"],
+    back: [
+      "Grows on hardwood trees.",
+      "Texture similar to seafood.",
+      "Used in coffees and nootropic blends."
+    ],
+    easyHint: "White pom-pom mushroom often added to 'brain' coffee blends.",
+    hardHint: "Toothed fungus researched for potential effects on nerves and cognition."
+  },
+  {
+    name: "Reishi",
+    latin: "Ganoderma lucidum",
+    type: "medicinal",
+    emoji: "💊",
+    front: "Hard, shiny, reddish-brown shelf.",
+    tags: ["tea", "traditional"],
+    back: [
+      "Too tough to eat like regular food.",
+      "Boiled for teas and extracts.",
+      "Important symbol in East Asian art."
+    ],
+    easyHint: "Hard glossy bracket mushroom usually boiled as tea.",
+    hardHint: "A woody polypore long used in traditional remedies, often called 'lingzhi'."
+  },
+  {
+    name: "Turkey Tail",
+    latin: "Trametes versicolor",
+    type: "medicinal",
+    emoji: "🦃",
+    front: "Thin, colorful bands like a turkey’s tail.",
+    tags: ["polypore", "forest"],
+    back: [
+      "Grows on dead wood in many colors.",
+      "Used in teas and extracts.",
+      "Common in temperate forests."
+    ],
+    easyHint: "Thin layered bracket with colorful rings, used in teas.",
+    hardHint: "Widely distributed polypore known for its multicolored concentric zones."
+  }
+];
+
+const facts = [
+  "Chanterelles often smell like apricots.",
+  "Portobello is just a mature button mushroom.",
+  "Morels are fully hollow inside.",
+  "Fly agaric appears in many video games.",
+  "Oyster mushrooms can grow on coffee grounds.",
+  "Lion’s Mane looks like a white waterfall.",
+  "Reishi is sometimes called the 'mushroom of immortality'.",
+  "Jack-o'-lantern mushrooms can glow faintly in the dark.",
+  "Turkey tail mushrooms show rainbow-like bands on wood."
+];
+
+/* ---------- Tabs ---------- */
+const tabBtns = document.querySelectorAll(".tab-btn");
+const sections = {
+  dict: document.getElementById("tab-dict"),
+  quiz: document.getElementById("tab-quiz")
+};
+tabBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    tabBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const tab = btn.dataset.tab;
+    sections.dict.classList.toggle("active", tab === "dict");
+    sections.quiz.classList.toggle("active", tab === "quiz");
+  });
+});
+
+/* ---------- Dictionary Rendering ---------- */
+const grid = document.getElementById("cardGrid");
+const countText = document.getElementById("countText");
+const searchInput = document.getElementById("search");
+const filterBtns = document.querySelectorAll(".filter");
+
+function createCard(m) {
+  const div = document.createElement("div");
+  div.className = "card";
+  div.dataset.type = m.type;
+  div.dataset.name = m.name.toLowerCase();
+
+  const tagHtml = m.tags.map(t => `<span class="tag">${t}</span>`).join("");
+
+  div.innerHTML = `
+    <div class="inner">
+      <div class="face front">
+        <div class="card-header">
+          <div>
+            <div class="name-line"><span class="emoji">${m.emoji}</span>${m.name}</div>
+            <div class="latin">${m.latin}</div>
+          </div>
+          <div class="type-pill ${m.type}">${m.type}</div>
+        </div>
+        <div class="front-main">${m.front}</div>
+        <div class="tags">${tagHtml}</div>
+        <div class="flip-hint">flip →</div>
+      </div>
+
+      <div class="face back">
+        <div class="card-header">
+          <div>
+            <div class="name-line"><span class="emoji">${m.emoji}</span>${m.name}</div>
+            <div class="latin">${m.latin}</div>
+          </div>
+          <div class="type-pill ${m.type}">${m.type}</div>
+        </div>
+        <ul class="back-list">${m.back.map(item => `<li>${item}</li>`).join("")}</ul>
+        <div class="flip-hint">← back</div>
+      </div>
+    </div>
+  `;
+
+  div.addEventListener("click", () => div.classList.toggle("flipped"));
+  return div;
+}
+
+function renderCards() {
+  grid.innerHTML = "";
+  mushrooms.forEach(m => grid.appendChild(createCard(m)));
+  updateCount();
+}
+
+function updateCount() {
+  const visible = [...document.querySelectorAll(".card")]
+    .filter(c => c.style.display !== "none").length;
+  countText.textContent = `Showing ${visible} of ${mushrooms.length}`;
+}
+
+/* ---------- Filter + Search ---------- */
+function applyFilters() {
+  const q = searchInput.value.toLowerCase().trim();
+  const active = document.querySelector(".filter.active").dataset.type;
+
+  document.querySelectorAll(".card").forEach(card => {
+    const name = card.dataset.name;
+    const type = card.dataset.type;
+    const matchesType = active === "all" || type === active;
+    const matchesSearch = !q || name.includes(q);
+    card.style.display = matchesType && matchesSearch ? "block" : "none";
+  });
+
+  updateCount();
+}
+
+filterBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    filterBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    applyFilters();
+  });
+});
+
+searchInput.addEventListener("input", applyFilters);
+
+renderCards();
+
+/* ---------- Quiz (with difficulty) ---------- */
+let current = null;
+let score = 0;
+let total = 0;
+let difficulty = "easy";
+
+const qEmoji = document.getElementById("qEmoji");
+const qName = document.getElementById("qName");
+const qLatin = document.getElementById("qLatin");
+const qHint = document.getElementById("qHint");
+const qResult = document.getElementById("qResult");
+const scoreText = document.getElementById("scoreText");
+
+const diffBtns = document.querySelectorAll(".diff-btn");
+diffBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    diffBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    difficulty = btn.dataset.diff; // "easy" or "hard"
+    pickQ(); // refresh question with new difficulty hint
+  });
+});
+
+function pickQ() {
+  current = mushrooms[Math.floor(Math.random() * mushrooms.length)];
+  qEmoji.textContent = current.emoji;
+  qName.textContent = current.name;
+  qLatin.textContent = current.latin;
+  qHint.textContent = difficulty === "easy" ? current.easyHint : current.hardHint;
+  qResult.textContent = "";
+  document.querySelectorAll(".quiz-btn").forEach(btn => {
+    btn.disabled = false;
+    btn.classList.remove("correct", "wrong");
+  });
+}
+
+document.querySelectorAll(".quiz-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const ans = btn.dataset.answer;
+    total++;
+
+    if (ans === current.type) {
+      score++;
+      btn.classList.add("correct");
+      qResult.textContent = "Correct!";
+    } else {
+      btn.classList.add("wrong");
+      qResult.textContent = `Wrong — it's ${current.type}.`;
+    }
+
+    document.querySelectorAll(".quiz-btn").forEach(b => (b.disabled = true));
+    scoreText.textContent = `Score: ${score} / ${total}`;
+  });
+});
+
+document.getElementById("nextQ").addEventListener("click", pickQ);
+
+pickQ();
+
+/* ---------- Facts ---------- */
+document.getElementById("factBtn").addEventListener("click", () => {
+  const fact = facts[Math.floor(Math.random() * facts.length)];
+  document.getElementById("factBox").textContent = fact;
+});
+</script>
+
+</body>
+</html>
